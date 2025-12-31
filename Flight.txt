@@ -1,0 +1,50 @@
+this is flight table
+create table flight( FlightId NUMBER GENERATED always as IDENTITY(start with 1 increment by 1) PRIMARY KEY, CarrierId NUMBER, Origin VARCHAR(50), Destination VARCHAR(50), Airfare number, SeatCapacityEconomyClass number, SeatCapacityBussinessClass number, SeatCapacityExecutiveClass number, Foreign key (CarrierId) references Carrier (CarrierId))
+
+
+This is carrior table 
+CREATE TABLE Carrier ( CarrierId NUMBER GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) PRIMARY KEY, CarrierName VARCHAR2(100), DiscountPercentageThirtyDaysAdvanceBooking NUMBER(3), DiscountPercentageSixtyDaysAdvanceBooking NUMBER(3), DiscountPercentageNintyDaysAdvanceBooking NUMBER(3), RefundPercentageForTicketCancellation2DaysBeforeTravelDate NUMBER(3), RefundPercentageForTicketCancellation10DaysBeforeTravelDate NUMBER(3), RefundPercentageForTicketCancellation20DaysBeforeTravelDate NUMBER(3), BulkBookingDiscount NUMBER(3), SilverUserDiscount NUMBER(3), GoldUserDiscount NUMBER(3), PlatinumUserDiscount NUMBER(3) )
+
+INSERT INTO Carrier ( CarrierName, DiscountPercentageThirtyDaysAdvanceBooking, DiscountPercentageSixtyDaysAdvanceBooking, DiscountPercentageNintyDaysAdvanceBooking, RefundPercentageForTicketCancellation2DaysBeforeTravelDate, RefundPercentageForTicketCancellation10DaysBeforeTravelDate, RefundPercentageForTicketCancellation20DaysBeforeTravelDate, BulkBookingDiscount, SilverUserDiscount, GoldUserDiscount, PlatinumUserDiscount ) VALUES ('IndiGo', 4, 8, 12, 50, 60, 70, 9, 2, 4, 6),('Vistara', 5, 9, 14, 52, 62, 72, 10, 3, 5, 7),('GoAir', 6, 10, 16, 48, 58, 68, 12, 4, 6, 8),('AirAsia', 4, 7, 11, 46, 56, 66, 9, 2, 4, 6),('Jet Airways', 5, 8, 13, 49, 59, 69, 10, 3, 5, 7)
+
+insert into flight( CARRIERID, ORIGIN, DESTINATION, AIRFARE,SEATCAPACITYECONOMYCLASS,SEATCAPACITYBUSSINESSCLASS,SEATCAPACITYEXECUTIVECLASS ) VALUES('Chennai', 'Delhi',6000,150,40,20),(2,'Mumbai','Hyderabad',5000,70,30,10),(21,'Kerala','Kolkata',5900,94,40,23) 
+
+
+SELECT c.CarrierName, COUNT(f.FlightId) AS FlightCount
+FROM Carrier c
+JOIN Flight f ON c.CarrierId = f.CarrierId
+GROUP BY c.CarrierName
+ORDER BY FlightCount ASC;
+
+SELECT f.FlightId, c.CarrierName, f.Origin, f.Destination, f.Airfare
+FROM Flight f
+JOIN Carrier c ON f.CarrierId = c.CarrierId
+WHERE f.Destination = 'Delhi'
+AND f.Airfare = (
+  SELECT MIN(Airfare)
+  FROM Flight
+  WHERE Destination = 'Delhi'
+);
+
+DELETE FROM Flight
+WHERE CarrierId = 1
+AND Destination = 'Delhi';
+
+
+SELECT DISTINCT c.CarrierName
+FROM Carrier c
+JOIN Flight f ON c.CarrierId = f.CarrierId
+WHERE f.Origin = 'Chennai'
+AND f.Destination = 'Delhi';
+
+UPDATE Flight
+SET Airfare = Airfare * 1.10
+WHERE Origin = 'Chennai'
+AND Destination = 'Delhi'
+AND CarrierId = 1
+AND (
+  SELECT DiscountPercentageThirtyDaysAdvanceBooking
+  FROM Carrier
+  WHERE CarrierId = 1
+) > 3;
+
